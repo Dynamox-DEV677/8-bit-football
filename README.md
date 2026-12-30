@@ -9,7 +9,8 @@ fictional content. No real club, player, league or brand appears anywhere.
 **Also here:** [Golden Coast](https://dynamox-dev677.github.io/8-bit-football/racing/),
 a 3D car racing game. It is a standalone page in `public/racing/`, built on
 Three.js 0.180.0 (MIT), and shares no code with Touchline 99. It has four
-maps, races, an eight-chapter story, and free roam with optional traffic and people.
+maps that each have their own road, weather and hazards, five cars, races, an
+eleven-chapter story, and free roam with traffic, people, police and garages.
 The Blender scripts that made its models are in `tools/racing/`.
 
 ## What's in it
