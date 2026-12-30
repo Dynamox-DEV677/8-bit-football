@@ -6,6 +6,10 @@ fictional content. No real club, player, league or brand appears anywhere.
 
 **Play:** https://dynamox-dev677.github.io/8-bit-football/
 
+**Also here:** [Golden Coast](https://dynamox-dev677.github.io/8-bit-football/racing/),
+a 3D car racing game. It is a standalone page in `public/racing/`, built on
+Three.js 0.180.0 (MIT), and shares no code with Touchline 99.
+
 ## What's in it
 
 | Screen | What it does |
