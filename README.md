@@ -63,3 +63,13 @@ Pushes to `main` build and publish to GitHub Pages via
 subpath, which `base` in `vite.config.js` accounts for; fonts and icons load
 by relative path, and `index.html` is copied to `404.html` as the standard
 static-host fallback alongside hash-based routing.
+
+## Still Dancing (beta)
+
+`public/still-dancing/` is a dancer made of light that moves when your face does.
+Smile, raise your eyebrows, tilt your head or close your eyes, or teach it one
+small movement of your own. Faces are read on the device by
+[MediaPipe](https://ai.google.dev/edge/mediapipe) (Apache 2.0); the page blocks all
+connections to other servers. The dance steps are real recordings from the
+[CMU Motion Capture Database](http://mocap.cs.cmu.edu), created with funding from
+NSF EIA-0196217, in the BVH conversion by B. Hahne.
