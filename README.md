@@ -11,6 +11,9 @@ a 3D car racing game. It is a standalone page in `public/racing/`, built on
 Three.js 0.180.0 (MIT), and shares no code with Touchline 99. It has four
 maps that each have their own road, weather and hazards, five cars, races, an
 eleven-chapter story, and free roam with traffic, people, police and garages.
+Up to six people can play online: one hosts a room, the others join by code or
+link, and the browsers connect directly. [PeerJS](https://peerjs.com) 1.5.5 (MIT)
+and its free public server are used to find each other.
 The Blender scripts that made its models are in `tools/racing/`.
 
 ## What's in it
