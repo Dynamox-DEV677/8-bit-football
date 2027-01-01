@@ -72,4 +72,6 @@ small movement of your own. Faces are read on the device by
 [MediaPipe](https://ai.google.dev/edge/mediapipe) (Apache 2.0); the page blocks all
 connections to other servers. The dance steps are real recordings from the
 [CMU Motion Capture Database](http://mocap.cs.cmu.edu), created with funding from
-NSF EIA-0196217, in the BVH conversion by B. Hahne.
+NSF EIA-0196217, in the BVH conversion by B. Hahne. The interface
+font is [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL Open Font
+License 1.1, saved in `LICENSE-jetbrains-mono.txt`).
