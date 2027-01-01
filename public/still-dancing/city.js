@@ -63,6 +63,8 @@ export async function makeCity({scene, cam, R, F, px, small, calm, got, gate}) {
       await new Promise(r => setTimeout(r, 60)); R.initTexture(x);                           // one picture at a time, so she never freezes
     }
   };
+  // after a graphics reset the chip has forgotten the pictures: fetch them again
+  if (!small) R.domElement.addEventListener('webglcontextrestored', () => { for (const k in tex) get(k + '.webp', picture).then(b => { const x = tex[k]; x.dispose(); x.image = b; x.onUpdate = () => { b.close?.(); x.onUpdate = null; }; x.needsUpdate = true; }).catch(() => {}); });
   await Promise.all([grab(), grab(), grab()]);
 
   const U = {wave: {value: 0}, show: {value: 0}, mirror: {value: 1}, eye: {value: new THREE.Vector3()}, glow: F.glow, t: F.t, pos: F.pos, life: F.life, px};
@@ -97,8 +99,11 @@ gl_FragColor=vec4(mix(haze(c*(1.-.35*wet),w),texture2D(pool,gl_FragCoord.xy/size
   const geo = {};
   gltf.scene.traverse(o => { if (o.isMesh) { o.geometry.applyMatrix4(o.matrixWorld); geo[o.name] = o.geometry; } });
   // nearest first: what is hidden behind something then costs nothing
-  for (const [p, order] of [['props', 10], ['near', 11], ['back', 12], ['far', 13]]) for (const mir of [1, -1]) for (const S of slices(geo[p], mir < 0)) {
-    const m = add(new THREE.Mesh(S.geo, wall(p, mir, S)), order, mir < 0 ? under : group); m.matrixAutoUpdate = false; cut.push({m, box: S.box});
+  for (const [p, order] of [['props', 10], ['near', 11], ['back', 12], ['far', 13]]) for (const mir of [1, -1]) {
+    await new Promise(r => setTimeout(r));                                                  // let her keep moving between two cuts
+    for (const S of slices(geo[p], mir < 0)) {
+      const m = add(new THREE.Mesh(S.geo, wall(p, mir, S)), order, mir < 0 ? under : group); m.matrixAutoUpdate = false; cut.push({m, box: S.box});
+    }
   }
   add(new THREE.Mesh(geo.stage, floor('stage', {min: 0, max: STAGE})), 5);
   add(new THREE.Mesh(geo.plaza, floor('plaza', {min: STAGE - .1, max: 40})), 12);
@@ -130,8 +135,6 @@ gl_FragColor=vec4(mix(haze(c*(1.-.35*wet),w),texture2D(pool,gl_FragCoord.xy/size
 
   // get everything ready for the graphics chip before it is shown, so nothing freezes when it appears
   await Promise.race([Promise.all([R.compileAsync(group, cam, scene), R.compileAsync(under, cam)]), new Promise(r => setTimeout(r, 6000))]).catch(() => {});
-  // after a graphics reset the chip has forgotten the pictures: fetch them again
-  if (!small) R.domElement.addEventListener('webglcontextrestored', () => { for (const k in tex) get(k + '.webp', picture).then(b => { const x = tex[k]; x.dispose(); x.image = b; x.onUpdate = () => { b.close?.(); x.onUpdate = null; }; x.needsUpdate = true; }).catch(() => {}); });
   scene.add(group);
   const view = new THREE.Frustum(), m4 = new THREE.Matrix4();
   let goal = 0, deep = true, seen = 0;
