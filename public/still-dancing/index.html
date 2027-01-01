@@ -15,7 +15,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* glass: only #intro or #play, and #seen, so never more than two blurred panels at once */
 .ui,#seen{border:1px solid rgba(176,38,255,.45);border-radius:18px;background:rgba(13,13,13,.94);box-shadow:0 0 24px rgba(176,38,255,.18),inset 0 1px 0 rgba(255,255,255,.14)}
-@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.ui,#seen{background:linear-gradient(135deg,rgba(26,26,31,.78),rgba(13,13,13,.7));-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.ui,#seen{background:linear-gradient(135deg,rgba(26,26,31,.9),rgba(13,13,13,.86));-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}}
 .ui{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));margin:0 auto;width:min(680px,calc(100vw - 28px));display:grid;justify-items:center;text-align:center;gap:14px;padding:1.5rem}
 h1{font:800 clamp(30px,9.4vw,58px)/1.05 Mono,ui-monospace,monospace;text-transform:uppercase;letter-spacing:-.03em;color:var(--green);text-shadow:0 0 18px rgba(0,255,0,.4);animation:glitch .9s 1 .3s}
 h1:hover{animation:glitch2 .9s 1}
@@ -196,7 +196,7 @@ requestAnimationFrame(frame);
  const files=new Set,got=f=>{files.add(f);const v=files.size/17;b.hidden=v>=1;b.setAttribute('aria-valuenow',Math.round(v*100));b.lastElementChild.style.width=v*100+'%'},gate=async()=>{while(faceBusy)await new Promise(r=>setTimeout(r,200))};
  const more=(f,n)=>import(f+(n?'?'+n:'')),again=(go,say,n=0)=>go(n).catch(e=>{console.warn(say,e);b.hidden=true;if(n<6)setTimeout(()=>again(go,say,n+1),8000*(n+1))});
  const lady=again(async n=>{const {makeGirl,LIT}=await more('./girl.js',n),g=await makeGirl({scene,U,got});girl=g;skirt(g.uniforms,LIT);light.forEach(m=>m.visible=false);clothOn=false;still=0;if(lite)g.reflect(false)},'The ballerina did not load yet; the dancer made of light dances instead.');
- const load=n=>lady.then(()=>more('./city.js',n)).then(m=>m.makeCity({scene,F,px:U.px,calm,small:phone,gate,got})).then(c=>{city=c;c.wake(moves);plainFloor.visible=false;beams.forEach((q,i)=>q.m.visible=i>1);scene.background=null});
+ const load=n=>Promise.race([lady,new Promise(r=>setTimeout(r,15000))]).then(()=>more('./city.js',n)).then(m=>m.makeCity({scene,F,px:U.px,calm,small:phone,gate,got})).then(c=>{city=c;c.wake(moves);plainFloor.visible=false;beams.forEach((q,i)=>q.m.visible=i>1);scene.background=null});
  again(load,'The city did not load yet; she dances on the plain stage.')}
 if(test)window.__d={get city(){return city},get girl(){return girl},play,act,eye,feel,A,P,step,R,scene,cam,begin,get want(){return want},get free(){return free},get pos(){return [rx,rz]},run(s){for(let i=0;i<s*60;i++)step(1/60,performance.now());R.render(scene,cam)}};
 </script></body></html>

@@ -64,14 +64,21 @@ subpath, which `base` in `vite.config.js` accounts for; fonts and icons load
 by relative path, and `index.html` is copied to `404.html` as the standard
 static-host fallback alongside hash-based routing.
 
-## Still Dancing (beta)
+## Still Dancing
 
-`public/still-dancing/` is a dancer made of light that moves when your face does.
-Smile, raise your eyebrows, tilt your head or close your eyes, or teach it one
-small movement of your own. Faces are read on the device by
-[MediaPipe](https://ai.google.dev/edge/mediapipe) (Apache 2.0); the page blocks all
-connections to other servers. The dance steps are real recordings from the
-[CMU Motion Capture Database](http://mocap.cs.cmu.edu), created with funding from
-NSF EIA-0196217, in the BVH conversion by B. Hahne. The interface
-font is [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL Open Font
-License 1.1, saved in `LICENSE-jetbrains-mono.txt`).
+`public/still-dancing/` is a ballerina who dances when your face moves. A grey,
+sleeping city wakes up around her, one move at a time. Smile, raise your eyebrows,
+tilt your head or close your eyes, or teach it one small movement of your own. It
+also works without a camera (buttons, or keys 1 to 4). The camera picture never
+leaves the device: a Content-Security-Policy tag blocks every other server.
+
+AI (Claude) helped build it: code, 3D scene and text.
+
+### Credits
+
+- Face tracking: [MediaPipe](https://ai.google.dev/edge/mediapipe) (Apache 2.0, `LICENSE-mediapipe.txt`).
+- 3D drawing: [Three.js](https://threejs.org) and its GLTFLoader (MIT, `LICENSE-three.txt`).
+- Dance steps: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by B. Hahne.
+- Ballerina: body and face from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, Copyright (c) 2020 Microsoft, `LICENSE-rocketbox.txt`). Her clothes, hair, legs, hands and skirt were remade for this project. She is not a real person.
+- City, stone pictures and light: made for this project in [Blender](https://www.blender.org) with the scripts in `tools/still-dancing/`. No outside models or pictures were used.
+- Fonts (SIL Open Font License 1.1): [Bodoni Moda](https://github.com/indestructible-type/Bodoni), [Figtree](https://github.com/erikdkennedy/figtree), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), and [Inter](https://rsms.me/inter/) for the neon signs (each has a `LICENSE-` file).

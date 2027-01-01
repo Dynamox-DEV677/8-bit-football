@@ -53,7 +53,7 @@ void main(){vec4 a=texture2D(A,q),b=texture2D(B,q);float k=awake(w),d=length(w.x
 vec3 c=mix(a.rgb*.85,b.rgb*.62,k)*gr*mix(.42,1.,smoothstep(1.5,5.,e));c+=crest(w)*(.1+.9*a.rgb);
 c+=c*mix(vec3(.5),mix(vec3(.25,1.1,.6),vec3(1.05,.45,1.5),smoothstep(-1.6,1.6,w.x-pos.x)),life)*exp(-d*d*.3)*(.5+.9*glow);
 c*=1.-.5*exp(-d*d*5.);
-float wet=1.-a.a,fr=pow(1.-max(v.y,0.),3.),see=clamp(wet*(.34+.6*fr)+.2*fr,0.,.9)*mirror;
+float wet=1.-a.a,fr=pow(1.-max(v.y,0.),3.),see=clamp(wet*(.34+.6*fr)+.2*fr,0.,.9)*mirror${p === 'stage' ? '*(1.-.92*smoothstep(5.2,6.7,length(w.xz)))' : ''};
 gl_FragColor=vec4(haze(c*(1.-.35*wet),w),mix(1.,1.-see,show));}`,
   });
   gltf.scene.updateMatrixWorld(true);
