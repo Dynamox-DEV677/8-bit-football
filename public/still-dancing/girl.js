@@ -66,6 +66,15 @@ if(mir<0.)col*=.5*exp(-w.y*.9);gl_FragColor=vec4(film(col),1.);}`}));
   const put = (i, from) => { at0[i].copy(H[i]).sub(H[from]).applyQuaternion(R[from]).add(at0[from]); };   // where bone i starts, carried by bone "from"
   const pel = b.Pelvis, sp = [b.Spine, b.Spine1, b.Spine2], head = Q(); let gaze = 0, nextBlink = 2, shut = 1, warmGo = 0, sink = 0, first = true;
 
+  // an arm can only swing so fast (measured from her chest), so changing steps never makes it snap
+  const qi = Q(), ax = V(), loc = V();
+  function steadyArm(S, key, d, most, chest) {
+    loc.copy(d).applyQuaternion(qi.copy(chest).invert()); const was = S[key];
+    if (!was) S[key] = loc.clone();
+    else if (was.angleTo(loc) > most) { ax.crossVectors(was, loc); if (ax.lengthSq() < 1e-5) ax.set(0, 0, 1); was.applyAxisAngle(ax.normalize(), most).normalize(); }
+    else was.copy(loc);
+    d.copy(S[key]).applyQuaternion(chest);
+  }
   function solve(P, dt, cam, clock, calm, smiling) {
     const k = first ? 1 : 1 - exp(-14 * dt);
     // hips and chest: which way they face comes from the left and right joints
@@ -84,7 +93,9 @@ if(mir<0.)col*=.5*exp(-w.y*.9);gl_FragColor=vec4(film(col),1.);}`}));
       const A = S.arm, L = S.leg, s = S.s;
       // ------------------------------------------------ arm
       const u = V().subVectors(P[A + 1], P[A]).normalize(), f = V().subVectors(P[A + 2], P[A + 1]).normalize(), h = V().subVectors(P[A + 3], P[A + 2]).normalize();
+      const hang = ss(.55, .95, -u.dot(upC)); u.addScaledVector(across, s * .2 * hang).normalize(); f.addScaledVector(across, s * .1 * hang).normalize();     // hanging arms curve round the skirt
       f.lerp(u, .12).normalize(); h.lerp(f, .55).normalize();                                                            // ballet arms are long and round
+      steadyArm(S, 'su', u, 9.5 * dt, chest); steadyArm(S, 'sf', f, 12 * dt, chest); steadyArm(S, 'sh', h, 13 * dt, chest);
       const raise = max(0, Math.asin(cl(u.dot(upC), -1, 1)) + .25) * .34; S.lift = first ? raise : S.lift + (raise - S.lift) * k;
       R[S.clav].copy(chest).multiply(q1.setFromAxisAngle(t1.set(0, 0, 1), S.lift * s)); put(S.clav, top); put(S.armA, S.clav);
       // the elbow's hinge: from the bend when there is one, otherwise from how an arm hangs
