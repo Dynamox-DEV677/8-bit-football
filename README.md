@@ -82,3 +82,17 @@ AI (Claude) helped build it: code, 3D scene and text.
 - Ballerina: body and face from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, Copyright (c) 2020 Microsoft, `LICENSE-rocketbox.txt`). Her clothes, hair, legs, hands and skirt were remade for this project. She is not a real person.
 - City, stone pictures and light: made for this project in [Blender](https://www.blender.org) with the scripts in `tools/still-dancing/`. No outside models or pictures were used.
 - Fonts (SIL Open Font License 1.1): [Bodoni Moda](https://github.com/indestructible-type/Bodoni), [Figtree](https://github.com/erikdkennedy/figtree), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), and [Inter](https://rsms.me/inter/) for the neon signs (each has a `LICENSE-` file).
+
+## The Last One (beta)
+
+`public/the-last-one/` is a short 3D story game about the café marron
+(*Ramosmania rodriguesii*), a plant thought to be extinct until a schoolkid found
+one on Rodrigues Island around 1980. Find it, protect it, send a cutting to Kew
+Gardens, keep trying for seeds and bring young plants home. At the end, players
+photograph a real plant near them; the photo stays on the device. Some scenes are
+imagined, and the game says so.
+
+Facts: [Kew, Plants of the World Online](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:936959-1/general-information)
+and [State of the World's Plants and Fungi 2023](https://www.kew.org/sites/default/files/2023-10/State%20of%20the%20World's%20Plants%20and%20Fungi%202023.pdf).
+Built with [Three.js](https://threejs.org) (MIT). Models, effects and music are made
+in code. Fonts: IM Fell English and Alegreya Sans (SIL Open Font License).
