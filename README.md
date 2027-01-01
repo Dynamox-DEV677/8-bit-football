@@ -6,6 +6,9 @@ fictional content. No real club, player, league or brand appears anywhere.
 
 **Play:** https://dynamox-dev677.github.io/8-bit-football/
 
+**Also here:** [Still Dancing](https://dynamox-dev677.github.io/8-bit-football/still-dancing/),
+a ballerina who dances when your face moves ([details](#still-dancing)).
+
 **Also here:** [Golden Coast](https://dynamox-dev677.github.io/8-bit-football/racing/),
 a 3D car racing game. It is a standalone page in `public/racing/`, built on
 Three.js 0.180.0 (MIT), and shares no code with Touchline 99. It has four
@@ -66,11 +69,16 @@ static-host fallback alongside hash-based routing.
 
 ## Still Dancing
 
+**Open it:** https://dynamox-dev677.github.io/8-bit-football/still-dancing/
+
 `public/still-dancing/` is a ballerina who dances when your face moves. A grey,
 sleeping city wakes up around her, one move at a time. Smile, raise your eyebrows,
 tilt your head or close your eyes, or teach it one small movement of your own. It
 also works without a camera (buttons, or keys 1 to 4). The camera picture never
 leaves the device: a Content-Security-Policy tag blocks every other server.
+
+To stay smooth, the face check runs in a web worker, only the slices of the city in
+front of the camera are drawn, and a slow device gets fewer pixels by itself.
 
 AI (Claude) helped build it: code, 3D scene and text.
 
