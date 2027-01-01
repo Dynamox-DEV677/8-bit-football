@@ -78,6 +78,11 @@ if(mir<0.)col*=.5*exp(-w.y*.9);gl_FragColor=vec4(film(col),1.);}`}));
   function solve(P, dt, cam, clock, calm, smiling) {
     const k = first ? 1 : 1 - exp(-14 * dt);
     // hips and chest: which way they face comes from the left and right joints
+    t3.subVectors(P[9], P[0]).normalize();
+    for (const h of [1, 5]) {                        // the highest kicks come down a little, so her skirt stays over her leg
+      t1.subVectors(P[h + 1], P[h]).normalize(); const a = Math.acos(cl(-t1.dot(t3), -1, 1)), over = a - 1.3;
+      if (over > 0) { t2.crossVectors(t1, t3); if (t2.lengthSq() > .01) { q1.setFromAxisAngle(t2.normalize(), -over * .75); for (const j of [1, 2, 3]) P[h + j].sub(P[h]).applyQuaternion(q1).add(P[h]); } }
+    }
     t1.subVectors(P[1], P[5]); t2.subVectors(P[9], P[0]); const hips = frame(Q(), t2, t1).multiply(rest.trunk);
     t1.subVectors(P[14], P[18]); t2.subVectors(P[11], P[9]); const chest = frame(Q(), t2, t1).multiply(rest.trunk);
     if (!calm || warmGo) chest.multiply(q1.setFromAxisAngle(sideX, -sin(clock * 1.7) * .012 * X.warm.value));             // breath
