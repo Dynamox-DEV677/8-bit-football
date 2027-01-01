@@ -4,7 +4,7 @@ python city_pack.py <work folder> <public/still-dancing/city folder> [part ...]
 Light is baked small and cleaned here; stone, windows and signs are baked large and stay sharp.
 Writes <part>_a.webp (asleep), <part>_b.webp (awake) and half-size *_s.webp for phones.
 """
-import sys, os, json, shutil, time
+import sys, os, json, struct, time
 import numpy as np, cv2
 IN, OUT, *ONLY = sys.argv[1:]; os.makedirs(OUT, exist_ok=True)
 if os.name == 'nt':                             # Windows slows hidden programs down on battery; ask it not to
@@ -54,5 +54,16 @@ for n, (big, small) in SIZE.items():
             z = y if px == y.shape[0] else cv2.resize(y, (px, px), interpolation=cv2.INTER_AREA); f = f'{OUT}/{n}_{m}{tag}.webp'
             cv2.imwrite(f, z, [cv2.IMWRITE_WEBP_QUALITY, 82]); s = os.path.getsize(f); print(os.path.basename(f), px, s // 1024, 'KB', round(time.time() - T), 's', flush=True); total += s * (tag == '')
     del C, E
-shutil.copy(f'{IN}/city.glb', f'{OUT}/city.glb'); json.dump(json.load(open(f'{IN}/halos.json')), open(f'{OUT}/halos.json', 'w'), separators=(',', ':'))
+
+
+def moon_gap(src, dst):
+    """Lower the far skyline straight behind her, so the moon has a place to hang."""
+    f = bytearray(open(src, 'rb').read()); n = struct.unpack_from('<I', f, 12)[0]; J = json.loads(f[20:20 + n]); start = 28 + n
+    m = next(m for m in J['meshes'] if m['name'] == 'far'); a = J['accessors'][m['primitives'][0]['attributes']['POSITION']]; v = J['bufferViews'][a['bufferView']]
+    P = np.frombuffer(f, '<f4', a['count'] * 3, start + v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, 3)
+    k = np.clip((np.abs(np.degrees(np.arctan2(P[:, 0], -P[:, 2])) - 1.5) - 11) / 4, 0, 1); P[:, 1] = -.5 + (P[:, 1] + .5) * (.3 + .7 * k * k * (3 - 2 * k))
+    open(dst, 'wb').write(f)
+
+
+moon_gap(f'{IN}/city.glb', f'{OUT}/city.glb'); json.dump(json.load(open(f'{IN}/halos.json')), open(f'{OUT}/halos.json', 'w'), separators=(',', ':'))
 print('desktop total', (total + os.path.getsize(f'{OUT}/city.glb')) // 1024, 'KB')

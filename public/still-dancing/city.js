@@ -69,8 +69,8 @@ void main(){if(mir<0.&&length(w.xz)<7.4)discard;vec3 a=texture2D(A,q).rgb,b=text
     uniforms: {...U, A: {value: tex[p + '_a']}, B: {value: tex[p + '_b']}}, transparent: true,
     vertexShader: 'varying vec3 w;varying vec2 q;void main(){q=uv;w=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform sampler2D A,B;uniform vec2 pos;uniform float life,mirror;varying vec3 w;varying vec2 q;${NOISE}${MOOD}
-void main(){vec4 a=texture2D(A,q),b=texture2D(B,q);float k=awake(w),d=length(w.xz-pos);vec3 v=normalize(eye-w);float gr=.78+.3*vn(w.xz*38.)+.14*vn(w.xz*97.);
-vec3 c=mix(a.rgb,b.rgb,k)*gr;c+=crest(w)*(.1+.9*a.rgb);
+void main(){vec4 a=texture2D(A,q),b=texture2D(B,q);float k=awake(w),d=length(w.xz-pos),e=length(eye-w),fine=clamp(1.3-length(fwidth(w.xz))*45.,0.,1.);vec3 v=(eye-w)/e;float gr=.94+(.16*vn(w.xz*38.)-.08)*fine;
+vec3 c=mix(a.rgb*.85,b.rgb*.62,k)*gr*mix(.42,1.,smoothstep(1.5,5.,e));c+=crest(w)*(.1+.9*a.rgb);
 c+=c*mix(vec3(.5),mix(vec3(.25,1.1,.6),vec3(1.05,.45,1.5),smoothstep(-1.6,1.6,w.x-pos.x)),life)*exp(-d*d*.3)*(.5+.9*glow);
 c*=1.-.5*exp(-d*d*5.);
 float wet=1.-a.a,fr=pow(1.-max(v.y,0.),3.),see=clamp(wet*(.34+.6*fr)+.2*fr,0.,.9)*mirror;
@@ -91,14 +91,14 @@ gl_FragColor=vec4(haze(c*(1.-.35*wet),w),mix(1.,1.-see,show));}`,
     fragmentShader: `varying vec3 w;${NOISE}${MOOD}void main(){gl_FragColor=vec4(haze(vec3(.06,.055,.07),w),1.);}`})), -5);
 
   // sky: haze over the roofs, slow cloud, a big soft moon. Below the horizon it is its own reflection.
-  const moon = new THREE.Vector3(Math.sin(-.115), .3, -Math.cos(-.115)).normalize();
+  const moon = new THREE.Vector3(.045, .15, -1).normalize();
   const sky = add(new THREE.Mesh(new THREE.SphereGeometry(450, 32, 24), new THREE.ShaderMaterial({
     uniforms: {...U, moon: {value: moon}}, side: THREE.BackSide, depthWrite: false,
     vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
     fragmentShader: `uniform vec3 moon;varying vec3 d;${NOISE}${MOOD}void main(){vec3 v=normalize(d);v.y=abs(v.y);float k=smoothstep(8.,70.,wave),y=v.y;
 vec3 lo=mix(vec3(.2,.205,.22),mix(vec3(.1,.17,.17),vec3(.23,.11,.33),smoothstep(-.7,.5,v.x)),k),hi=mix(vec3(.075,.078,.088),vec3(.028,.018,.055),k),c=mix(lo,hi,smoothstep(0.,.55,y));
 vec2 u=v.xz/(y+.22);float n=vn(u*1.3+t*.012)*.6+vn(u*3.1-t*.018)*.28+vn(u*7.)*.12;
-float m=dot(v,moon),r=acos(clamp(m,-1.,1.))/.082;vec3 face=mix(vec3(.5,.51,.54),vec3(.74,.66,.9),k)*(.74+.34*smoothstep(.25,.75,vn(v.xy*44.)*.65+vn(v.xy*96.)*.35))*(1.-.22*r*r);
+float m=dot(v,moon),r=acos(clamp(m,-1.,1.))/.1;vec3 face=mix(vec3(.42,.43,.46),vec3(.62,.54,.78),k)*(.74+.34*smoothstep(.25,.75,vn(v.xy*44.)*.65+vn(v.xy*96.)*.35))*(1.-.22*r*r);
 c=mix(c,face,smoothstep(1.,.965,r)*.92);c+=mix(vec3(.1,.1,.11),vec3(.2,.11,.3),k)*exp(-r*.55)*.9;
 c=mix(c,lo*1.15,smoothstep(.48,.86,n)*.55*smoothstep(.02,.2,y));gl_FragColor=vec4(mix(vec3(.05),c,show),1.);}`})), -50);
 
