@@ -2,6 +2,7 @@
 // Every surface has two pictures: asleep and awake. A wave that starts at her feet changes one into the other.
 import * as THREE from './three.module.min.js';
 import {GLTFLoader} from './gltf.min.js';
+import {steady, picture} from './load.js';
 
 const GROUND = -.5, STAGE = 7.1;
 const PARTS = ['near', 'back', 'props', 'far', 'stage', 'plaza'];
@@ -14,38 +15,17 @@ float awake(vec3 p){return smoothstep(0.,3.5,edge(p));}
 vec3 crest(vec3 p){float e=edge(p);return mix(vec3(.16,.75,.42),vec3(.62,.22,.95),smoothstep(-4.,4.,p.x))*exp(-e*e*.5)*smoothstep(0.,1.5,wave)*smoothstep(60.,20.,wave);}
 vec3 haze(vec3 c,vec3 p){float d=length(p-eye),k=smoothstep(8.,70.,wave),f=1.-exp(-max(d-13.,0.)*mix(.026,.0135,k));vec3 h=mix(vec3(.215,.22,.235),mix(vec3(.1,.17,.17),vec3(.2,.105,.28),smoothstep(-45.,30.,p.x*.4-p.z*.4)),k);h*=mix(1.,.72,smoothstep(0.,40.,p.y));return mix(vec3(.05),mix(c,h,f),show);}`;
 
-export async function makeCity({scene, F, px, small, calm, onProgress, gate}) {
+export async function makeCity({scene, F, px, small, calm, got, gate}) {
   const base = new URL('city/', import.meta.url).href, tag = small ? '_s' : '';
   const files = ['city.glb', 'halos.json', ...PARTS.flatMap(p => [`${p}_a${tag}.webp`, `${p}_b${tag}.webp`])];
-  let done = 0;
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  // Bad connection? Keep trying: wait a little longer each time, and wait for the internet to come back.
-  const get = async (f, use = b => b) => {
-    for (let n = 0; ; n++) {
-      await gate();                              // the face tracker goes first
-      try {
-        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 90000);
-        try {
-          // after two failures a large picture is swapped for its small version
-          const r = await fetch(base + (n > 1 && f.endsWith('.webp') && !small ? f.replace('.webp', '_s.webp') : f), {signal: stop.signal, cache: n ? 'reload' : 'default'});
-          if (!r.ok || (r.headers.get('content-type') || '').includes('text/html')) throw Error(f + ' ' + r.status);
-          const v = await use(await r.blob());
-          onProgress(++done / files.length);
-          return v;
-        } finally { clearTimeout(timer); }
-      } catch (e) {
-        if (n > 5) throw e;
-        if (navigator.onLine === false) await new Promise(r => { addEventListener('online', r, {once: true}); setTimeout(r, 15000); });
-        else await wait(600 * 2 ** n);
-      }
-    }
-  };
+  // after two failures a large picture is swapped for its small version
+  const get = steady({base, gate, got, swap: (f, n) => n > 1 && !small ? f.replace('.webp', '_s.webp') : f});
   const gltf = await get(files[0], async b => new GLTFLoader().parseAsync(await b.arrayBuffer(), ''));
   const halos = await get(files[1], async b => JSON.parse(await b.text()));
   const tex = {}, list = files.slice(2);
   const grab = async () => {
     for (let f; (f = list.shift());) {
-      const bmp = await get(f, b => createImageBitmap(b, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'}));
+      const bmp = await get(f, picture);
       const x = new THREE.Texture(bmp);
       x.flipY = false; x.colorSpace = THREE.NoColorSpace; x.anisotropy = 8; x.needsUpdate = true;
       if (!small) x.onUpdate = () => { bmp.close?.(); x.onUpdate = null; };   // phones keep it: they may need to draw it again after a pause
