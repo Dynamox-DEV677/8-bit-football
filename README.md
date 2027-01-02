@@ -104,4 +104,4 @@ imagined, and the game says so.
 Facts: [Kew, Plants of the World Online](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:936959-1/general-information)
 and [State of the World's Plants and Fungi 2023](https://www.kew.org/sites/default/files/2023-10/State%20of%20the%20World's%20Plants%20and%20Fungi%202023.pdf).
 Built with [Three.js](https://threejs.org) (MIT). Models, effects and music are made
-in code. Fonts: IM Fell English and Alegreya Sans (SIL Open Font License).
+in code. Fonts: Pixelify Sans and VT323 (SIL Open Font License).
