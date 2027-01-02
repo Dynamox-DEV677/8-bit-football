@@ -42,13 +42,13 @@ export async function makeGirl({scene, U, gate, got, man = false}) {
     const q = new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: {...X, mir: {value: m}}, side: man ? THREE.DoubleSide : m > 0 ? THREE.FrontSide : THREE.BackSide,
       vertexShader: `uniform mat4 B[${NB}];uniform float mir,blink,smile;attribute vec4 bi,bw;attribute vec3 blinkTo,smileTo;varying vec3 w,nn,r;varying vec2 q;
-void main(){q=uv;r=position/${I.scale}.;vec3 p=r+(blinkTo*blink+smileTo*smile*1.7)/${I.face}.;mat4 M=B[int(bi.x)]*bw.x+B[int(bi.y)]*bw.y+B[int(bi.z)]*bw.z+B[int(bi.w)]*bw.w;w=(M*vec4(p,1.)).xyz;nn=mat3(M)*normal;gl_Position=projectionMatrix*viewMatrix*vec4(w.x,w.y*mir,w.z,1.);}`,
+void main(){q=uv;r=position/${I.scale}.;vec3 p=r+(blinkTo*blink+smileTo*smile*1.7)/${I.face}.;${man ? 'p+=normal*min(1.,length(blinkTo)/16.)*blink*.0008;' : ''}mat4 M=B[int(bi.x)]*bw.x+B[int(bi.y)]*bw.y+B[int(bi.z)]*bw.z+B[int(bi.w)]*bw.w;w=(M*vec4(p,1.)).xyz;nn=mat3(M)*normal;gl_Position=projectionMatrix*viewMatrix*vec4(w.x,w.y*mir,w.z,1.);}`,
       fragmentShader: `uniform sampler2D skin;uniform float mir;varying vec3 w,nn,r;varying vec2 q;${LIT}
 ${man ? `float fold(vec3 p){float leg=smoothstep(.87,.77,p.y)*smoothstep(.12,.14,p.y)*step(abs(p.x),.33),top=smoothstep(1.36,1.1,p.y)*smoothstep(.87,.96,p.y)*step(abs(p.x),.26),s=n3(p*7.)*3.;
 return leg*(.013*n3(vec3(p.x*17.+s,p.y*6.,p.z*17.-s))+.010*smoothstep(.34,.14,p.y)*n3(vec3(p.x*12.,p.y*44.+s,p.z*12.))+.006*smoothstep(.16,.0,abs(p.y-.52))*n3(vec3(p.x*9.,p.y*34.+s*2.,p.z*9.)))+top*(.024*n3(vec3(p.x*12.+s,p.y*6.-p.x*6.,p.z*12.))+.012*smoothstep(.16,.02,abs(p.y-1.05))*n3(vec3(p.x*8.,p.y*30.+p.x*14.,p.z*8.)));}` : ''}
 void main(){vec3 x=texture2D(skin,q).rgb,a=pow(x,vec3(2.2));float sk=smoothstep(.07,.17,x.r-x.b),l=dot(x,vec3(.3,.6,.1)),s=spread(r);
 ${man ? `// loose cloth has folds; they belong to the cloth, so they move with him
-float h=fold(r);vec3 px=dFdx(w),py=dFdy(w),N0=normalize(nn),c1=cross(py,N0),c2=cross(N0,px);float det=dot(px,c1);vec3 gr=sign(det)*(dFdx(h)*c1+dFdy(h)*c2);gr*=min(1.,.75*abs(det)/max(length(gr),1e-12));vec3 M=normalize(abs(det)*N0-gr+N0*1e-9);float satin=step(q.x,.5)*step(r.y,.12)*.45;` : `// satin ribbons crossed round each ankle
+float h=fold(r);vec3 px=dFdx(w),py=dFdy(w),N0=normalize(nn),c1=cross(py,N0),c2=cross(N0,px);float det=dot(px,c1);vec3 gr=sign(det)*(dFdx(h)*c1+dFdy(h)*c2);gr*=min(1.,.75*abs(det)/max(length(gr),1e-12));vec3 M=normalize(abs(det)*N0-gr+N0*1e-9);float satin=step(q.x,.5)*step(r.y,.12)*.45;vec3 V=normalize(vec3(eye.x,eye.y*mir,eye.z)-w);float b=dot(M,V);if(b<.02)M=normalize(M+V*(.02-b));` : `// satin ribbons crossed round each ankle
 vec2 c=vec2(abs(r.x)-.117,r.z+.06);float an=atan(c.y,c.x),h=(r.y-.105)*62.,d1=abs(mod(an-h+3.1416,6.2832)-3.1416),d2=abs(mod(an+h+3.1416,6.2832)-3.1416),rb=(1.-smoothstep(.2,.3,min(d1,d2)))*step(.1,r.y)*step(r.y,.2);rb=max(rb,smoothstep(.006,.004,abs(r.y-.2)));if(q.x<.5)a=mix(a,vec3(.5,.44,.56),rb*step(sk,.5));
 vec3 M=normalize(nn);float satin=step(q.x,.5)*step(r.y,.1)+rb*step(q.x,.5);`}
 vec3 E=vec3(eye.x,eye.y*mir,eye.z),N=M,col=lit(mix(stone(${man ? 'l*2.-.35' : 'l'},r),a,s),w,N,E,sk*s,max(satin*.9,.12+.25*sk)*s,s)+wake(s,r);
@@ -65,7 +65,7 @@ if(mir<0.)col*=.5*exp(-w.y*.9);gl_FragColor=vec4(film(col),1.);}`}));
       arm: s > 0 ? 14 : 18, leg: s > 0 ? 1 : 5, uDir: u.clone().normalize(), U: inv(u, hinge), F: inv(f, hinge), T: inv(dir(i('Thigh'), i('Calf')), knee), C: inv(dir(i('Calf'), i('Foot')), knee),
       // a flat recorded foot points about ten degrees down; that must become her flat foot
       S: inv(V(sin(yaw) * .985, -.174, cos(yaw) * .985), V(cos(yaw), 0, -sin(yaw))), a: dir(i('Thigh'), i('Calf')).length(), c: dir(i('Calf'), i('Foot')).length(),
-      sole: [V(.118 * s, .004, H[i('Foot')].z - .0495), H[i('Toe0')].clone(), V(.16 * s, .004, H[i('Toe0')].z + .0463)], n: V(s, 0, 0), bend: V(), lift: 0, q: {}, flat: 1};
+      sole: [V(.118 * s, .004, H[i('Foot')].z - .0495), H[i('Toe0')].clone().setY(man ? .0104 : H[i('Toe0')].y), V(.16 * s, man ? .012 : .004, H[i('Toe0')].z + .0463)], n: V(s, 0, 0), bend: V(), lift: 0, q: {}, flat: 1};
   }, sides = [side(1), side(-1)];
   const R = Array.from({length: NB}, Q), at0 = Array.from({length: NB}, () => V()), t1 = V(), t2 = V(), t3 = V(), t4 = V(), q1 = Q(), q2 = Q(), q3 = Q();
   const put = (i, from) => { at0[i].copy(H[i]).sub(H[from]).applyQuaternion(R[from]).add(at0[from]); };   // where bone i starts, carried by bone "from"
