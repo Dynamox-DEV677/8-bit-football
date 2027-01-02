@@ -168,9 +168,10 @@ async function openCam(){
  const say=t=>$('note').textContent=t;$('cam').disabled=true;$('cam').textContent='Getting ready…';say('Allow the camera when your browser asks.');let st;
  try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}catch(e){$('cam').disabled=false;$('cam').textContent='Dance with my face';say(e.name==='NotAllowedError'?'The camera is blocked. Allow it in your browser settings, or try without it.':e.name==='NotReadableError'?'Another app is using the camera. Close it and try again.':'No camera was found. You can try without it.');return false}
  if(skip){st.getTracks().forEach(t=>t.stop());return false}
- try{const vid=eye.v=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=st;await vid.play();say('Loading the part that sees faces, about 18 MB. Only the first time is slow.');
-  const got=async(u,a,b)=>{const r=await fetch(u);if(!r.ok)throw Error(u);const T=+r.headers.get('content-length')||0,rd=r.body.getReader(),L=[];let n=0;for(;;){const {done,value}=await rd.read();if(skip){rd.cancel();throw Error('not needed')}if(done)break;L.push(value);n+=value.length;$('cam').textContent=`Getting ready… ${min(99,Math.round(a+(b-a)*cl(n/max(T,n,1))))}%`}return new Blob(L,{type:u.endsWith('wasm')?'application/wasm':''})};
-  const wasm=URL.createObjectURL(await got('vision_wasm_internal.wasm',0,75)),model=new Uint8Array(await (await got('face.task',75,99)).arrayBuffer()),opt={runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true};
+ try{const vid=eye.v=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=st;await vid.play();say('Loading the part that sees faces, about 7 MB. Only the first time is slow.');
+  // the sizes are the unpacked ones, because that is what arrives here; a cut connection is tried again
+  const got=async(u,a,b,T,again=0)=>{try{const r=await fetch(u,{cache:again?'reload':'default'});if(!r.ok)throw Error(u);const rd=r.body.getReader(),L=[];let n=0;for(;;){const {done,value}=await rd.read();if(skip){rd.cancel();throw Error('not needed')}if(done)break;L.push(value);n+=value.length;$('cam').textContent=`Getting ready… ${min(99,Math.round(a+(b-a)*cl(n/max(T,n,1))))}%`}return new Blob(L,{type:u.endsWith('wasm')?'application/wasm':''})}catch(e){if(skip||again>3)throw e;await new Promise(r=>setTimeout(r,800*2**again));return got(u,a,b,T,again+1)}};
+  const wasm=URL.createObjectURL(await got('vision_wasm_internal.wasm',0,75,13793926)),model=new Uint8Array(await (await got('face.task',75,99,3758596)).arrayBuffer()),opt={runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true};
   try{eye.far=await helper(wasm,model,opt)}catch(e){console.warn('The face check runs on the page itself.',e);      // old browsers
    const V=await import('./vision.mjs');eye.lm=await V.FaceLandmarker.createFromOptions({wasmLoaderPath:new URL('vision_wasm_internal.js',location.href).href,wasmBinaryPath:wasm},{canvas:document.createElement('canvas'),...opt,baseOptions:{modelAssetBuffer:model.slice(),delegate:'CPU'}})}
   if(skip)throw Error('not needed');eye.on=true;return true
@@ -239,7 +240,7 @@ requestAnimationFrame(frame);
 {const b=$('load'),phone=matchMedia('(pointer:coarse)').matches||min(screen.width,screen.height)<800||R.capabilities.maxTextureSize<8192||(navigator.deviceMemory||8)<4;
  // she comes first, then the city fills in behind her; both step aside while the face part downloads
  const files=new Set,got=f=>{files.add(f);const v=files.size/17;b.hidden=v>=1||!!city;b.setAttribute('aria-valuenow',Math.round(v*100));b.lastElementChild.style.width=v*100+'%'},gate=async()=>{while(faceBusy)await new Promise(r=>setTimeout(r,200))};
- const more=(f,n)=>import(f+'?v2'+(n?'-'+n:''));                                 // v2: a new number whenever girl.js or city.js changes, so an old copy is never mixed in
+ const more=(f,n)=>import(f+'?v3'+(n?'-'+n:''));                                 // v3: a new number whenever girl.js or city.js changes, so an old copy is never mixed in
  const again=(go,say,n=0)=>go(n).catch(e=>{console.warn(say,e);b.hidden=true;if(n<6)setTimeout(()=>again(go,say,n+1),8000*(n+1))});
  // two dancers: she is there from the start (or he, with ?he in the address); the other one is fetched when chosen
  const cast={},picks=[...document.querySelectorAll('[data-w]')];let pick=new URLSearchParams(location.search).has('he')?'he':'she';

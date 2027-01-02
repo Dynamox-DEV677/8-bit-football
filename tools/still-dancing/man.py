@@ -1,8 +1,8 @@
 """Turn a Microsoft Rocketbox avatar (MIT licence) into the male dancer.
 blender --background --factory-startup --python man.py -- <folder with Sports_Male_01_facial.fbx> <work folder>
 
-Gives him soft dancer's hands, longer legs, loose trousers gathered at the ankle, a loose top and smooth slippers,
-rounds the whole body (one smooth subdivision) and writes mesh.npz. man_pack.py then paints the clothes and packs him.
+Gives him soft dancer's hands, longer legs, a loose top and smooth slippers,
+rounds the whole body (one smooth subdivision), dresses him in straight trousers and a hanging shirt hem, and writes mesh.npz. man_pack.py then paints the clothes and packs him.
 """
 import bpy, bmesh, sys, os, math
 import numpy as np
@@ -71,24 +71,17 @@ legs = part('Thigh', 'Calf', 'Foot', 'Toe'); hands = part('Arm', 'Hand', 'Finger
 # slippers: the toes melt into one smooth shoe
 toes = ss(.085, .05, z) * (part('Foot', 'Toe') > .5) * ss(-.03, -.09, p[:, 1]); q = smooth(p, toes, 14); q[:, 2] = np.maximum(q[:, 2], .002); N = normals(q)
 p = q + N * (.0035 * ss(.10, .07, z) * (part('Foot', 'Toe') > .5))[:, None]; p[:, 2] = np.maximum(p[:, 2], .0)
-# loose trousers: a low, simple seat, air round the thighs and shins, gathered at the ankle
+# a simple seat under the cloth
 def oval(q, z, k, X, Y, C, tab):
     """Pull a slice of the body onto a plain oval, so cloth hangs there instead of following the skin."""
     a, b, c = (np.interp(z, tab, v) for v in (X, Y, C)); u = np.c_[q[:, 0] / a, (q[:, 1] - c) / b]; r = np.maximum(np.hypot(*u.T), 1e-3); f = 1 + (1 / r - 1) * k
     q = q.copy(); q[:, 0] *= f; q[:, 1] = c + (q[:, 1] - c) * f; return q
-AIR = np.array([[.095, 0], [.112, .001], [.126, .009], [.15, .017], [.20, .024], [.28, .025], [.36, .024], [.45, .022], [.55, .021], [.65, .023], [.74, .024], [.86, .018]])
-for s in 'LR':
-    hip, knee, ank = (head[f'{s} {b}'] for b in ('Thigh', 'Calf', 'Foot')); z = p[:, 2]; own = sum(w[:, names.index(f'{s} {b}')] for b in ('Thigh', 'Calf', 'Foot'))
-    ax = np.where((z > knee[2])[:, None], knee + (hip - knee) * ((z - knee[2]) / (hip[2] - knee[2]))[:, None], ank + (knee - ank) * ((z - ank[2]) / (knee[2] - ank[2]))[:, None]); d = (p - ax)[:, :2]; r = np.maximum(np.hypot(*d.T), 1e-4); a = np.arctan2(d[:, 0], -d[:, 1])
-    air = np.interp(z, AIR[:, 0], AIR[:, 1]); k = ss(.5, .7, own) * (z > .095) * (z < .86); mean = np.interp(z, [.1, .2, .33, .5, .65, .8], [.035, .041, .050, .052, .065, .079]); loose = ss(.12, .2, z) * .6     # cloth also hides the shape of the calf
-    R = (r * (1 - loose) + mean * loose + air) * (1 + .035 * np.sin(a * 5 + z * 9) * ss(.12, .2, z)); q = p.copy(); q[:, :2] = np.where((k > 0)[:, None], ax[:, :2] + d / r[:, None] * (r + (R - r) * k)[:, None], q[:, :2])
-    sg = 1 if s == 'L' else -1; inner = (q[:, 0] * sg < .006) & (k > .5) & (p[:, 0] * sg > 0) & (z < .80); q[inner, 0] = .006 * sg; p = q
-z = p[:, 2]; nohand = hands < .2; p[:, 2] -= .085 * np.exp(-(p[:, 0] / .07) ** 2) * ss(.66, .83, z) * ss(.95, .86, z) * nohand
-z = p[:, 2]; seat = ss(.78, .86, z) * ss(1.06, 1.0, z) * nohand; p = smooth(p, ss(.66, .78, z) * ss(1.02, .96, z) * nohand, 10, .6); p = oval(p, p[:, 2], seat * .9, [.172, .168, .158, .146], [.118, .116, .106, .098], [.004, .006, .006, .004], [.80, .88, .96, 1.04])
+nohand = hands < .2
+z = p[:, 2]; seat = ss(.78, .86, z) * ss(1.06, 1.0, z) * nohand; p = smooth(p, ss(.66, .78, z) * ss(1.02, .96, z) * nohand, 10, .6); p = oval(p, p[:, 2], seat * .9, [.150, .152, .152, .146], [.104, .106, .104, .098], [.004, .006, .006, .004], [.80, .88, .96, 1.04])
 # a loose top that hangs over the trousers; sleeves with a little air
 z = p[:, 2]; up = part('UpperArm') > .5; aL = abs(p[:, 0]); trunk = nohand * ss(1.34, 1.22, z) * ss(.825, .85, z); top = ss(1.0, 1.1, z) * ss(1.53, 1.48, z) * (part('Forearm', 'Hand', 'Finger', 'Head', 'Neck') < .4) * np.where(up, ss(.335, .32, aL), 1)
 p = smooth(p, top, 4, .5); p += normals(p) * (.006 * top + .008 * top * np.where(up, ss(.22, .31, aL), 0))[:, None]
-p = oval(p, p[:, 2], trunk * .85, [.184, .175, .153, .150, .166], [.131, .124, .107, .106, .120], [.004, .004, .004, .006, .010], [.84, .93, 1.06, 1.16, 1.28])
+p = oval(p, p[:, 2], trunk * .85, [.162, .162, .155, .153, .167], [.116, .115, .108, .107, .120], [.004, .004, .004, .006, .010], [.84, .93, 1.06, 1.16, 1.28])
 # the cloth between the legs follows both of them softly, so nothing tears when one leg goes up
 z = p[:, 2]; k = (ss(.70, .78, z) * ss(1.06, .96, z) * nohand * .8)[:, None]; e = twin[E]
 for _ in range(14):
@@ -120,6 +113,46 @@ for tag, c in dict(base=p, blink=p + blink, smile=p + smile).items():
             for j, x in v[dv].items(): ww[v.index, j] = x
         tri = np.array([[l.vert.index for l in f.loops] for f in bm.faces]); tuv = np.array([[l[uv].uv[:] for l in f.loops] for f in bm.faces]); tm = np.array([f.material_index for f in bm.faces])
     bm.free()
+
+# ---- clothes that hang: two straight trouser legs, gathered at the ankle, and the hem of the top over them
+pos = res['base']; z = pos[:, 2]; tri0 = tri; keep = ~((z[tri] > .175) & (z[tri] < .72)).all(1); tri, tuv, tm = tri[keep], tuv[keep], tm[keep]     # skin that nobody can see
+G = 256; busy = np.zeros((G, G), bool)                                                          # free places in the picture of the body
+for u in tuv[tm == 0]: a, b = np.floor(u.min(0) * G).astype(int) - 1, np.ceil(u.max(0) * G).astype(int) + 2; busy[max(a[1], 0):b[1], max(a[0], 0):b[0]] = True
+def room(wide, high):
+    """A free rectangle for one more piece of cloth, as large as it fits."""
+    S = np.zeros((G + 1, G + 1), int); S[1:, 1:] = busy.cumsum(0).cumsum(1)
+    for k in np.arange(1, .15, -.05):
+        W_, H_ = int(wide * k), int(high * k); free = (S[H_:, W_:] - S[:-H_, W_:] - S[H_:, :-W_] + S[:-H_, :-W_]) == 0
+        if free.any(): y, x = np.argwhere(free)[0]; busy[y:y + H_, x:x + W_] = True; return np.array([x + 1, y + 1, W_ - 2, H_ - 2]) / G
+    raise SystemExit('no room in the picture')
+new = dict(pos=[pos], w=[ww], tri=[tri], uv=[tuv], mat=[tm]); count = len(pos)
+def tube(rings, seg, weigh, box, ripple=0):
+    """Cloth round a row of ovals (height, middle x, middle y, half width, half depth), from the bottom up."""
+    global count
+    t = np.arange(seg) / seg * 2 * np.pi; P = np.array([[(cx + rx * np.cos(a) * m, cy + ry * np.sin(a) * m, h) for a in t for m in (1 + ripple * ss(.16, .3, h) * np.sin(a * 5 + h * 9),)] for h, cx, cy, rx, ry in rings]); n = len(rings)
+    i, j = np.meshgrid(np.arange(n - 1), np.arange(seg), indexing='ij'); i, j = i.ravel(), j.ravel(); at = lambda i, j: i * seg + j % seg; pic = lambda i, j: np.c_[box[0] + box[2] * j / seg, box[1] + box[3] * i / (n - 1)]
+    T = np.r_[np.c_[at(i, j), at(i, j + 1), at(i + 1, j + 1)], np.c_[at(i, j), at(i + 1, j + 1), at(i + 1, j)]]; q = [pic(i, j), pic(i, j + 1), pic(i + 1, j + 1), pic(i + 1, j)]
+    P = P.reshape(-1, 3); new['pos'].append(P); new['w'].append(weigh(P)); new['tri'].append(T + count); new['uv'].append(np.r_[np.stack([q[0], q[1], q[2]], 1), np.stack([q[0], q[2], q[3]], 1)]); new['mat'].append(np.zeros(len(T), tm.dtype)); count += len(P)
+col = names.index; legbox, hembox = room(70, 90), room(40, 14)
+SHAPE = np.array([[.104, .041, .045], [.112, .043, .047], [.122, .042, .046], [.130, .045, .050], [.142, .053, .060], [.160, .060, .067], [.20, .064, .071], [.33, .068, .075], [.50, .073, .081], [.65, .079, .089], [.78, .083, .094], [.86, .080, .092], [.92, .074, .086]])
+for s in 'LR':
+    hip, knee, ank = (head[f'{s} {b}'] for b in ('Thigh', 'Calf', 'Foot')); sg = 1 if s == 'L' else -1; hs = np.r_[SHAPE[:6, 0], np.linspace(.18, .92, 30)]; bend = [ank[2], knee[2], hip[2]]
+    rings = [(h, np.interp(h, bend, [ank[0], knee[0], hip[0]]), np.interp(h, bend, [ank[1] + .006, knee[1], hip[1]]), np.interp(h, SHAPE[:, 0], SHAPE[:, 1]), np.interp(h, SHAPE[:, 0], SHAPE[:, 2])) for h in hs]
+    def weigh(P, s=s, sg=sg):
+        h = P[:, 2]; a = np.zeros((len(P), len(names)), 'f'); up = ss(knee[2] - .075, knee[2] + .075, h); hips = ss(.83, .96, h); foot = .4 * ss(.15, .10, h); other = .22 * ss(.045, -.01, P[:, 0] * sg) * ss(.66, .80, h)
+        a[:, col(f'{s} Foot')] = foot; a[:, col(f'{s} Calf')] = (1 - up) * (1 - foot); a[:, col(f'{s} Thigh')] = up * (1 - hips) * (1 - other); a[:, col(('R' if s == 'L' else 'L') + ' Thigh')] = up * (1 - hips) * other; a[:, col('Pelvis')] = up * hips; return a
+    tube(rings, 32, weigh, legbox, .018)
+def weigh(P):
+    """The top of the hem moves with the top; lower down it also follows the legs."""
+    near = np.nonzero((z > .9) & (z < 1.1) & (ww[:, [j for j, k in enumerate(names) if any(x in k for x in ('Arm', 'Hand', 'Finger'))]].sum(1) < .05))[0]; D = ((P[:, None] - pos[near][None]) ** 2).sum(2); k = np.argsort(D, 1)[:, :8]; a = np.zeros((len(P), len(names)), 'f')
+    for i in range(8): a += ww[near[k[:, i]]]
+    for s in 'LR':
+        for b in ('Thigh', 'Calf'): a[:, col(f'{s} {b}')] = 0
+    a /= np.maximum(a.sum(1, keepdims=True), 1e-9); legs = .96 * ss(.965, .83, P[:, 2]) * (1 - .55 * np.exp(-(P[:, 0] / .04) ** 2)); left = ss(-.04, .04, P[:, 0]); a *= (1 - legs)[:, None]; a[:, col('L Thigh')] += legs * left; a[:, col('R Thigh')] += legs * (1 - left); return a
+HEMZ = .775; wide = lambda h: np.interp(h, [HEMZ, .84, .90, .96, 1.0], [.1845, .1805, .1745, .1675, .1605]); deep = lambda h: np.interp(h, [HEMZ, .84, .90, .96, 1.0], [.141, .137, .131, .1225, .1135])
+tube([(HEMZ + .012, 0, .004, wide(HEMZ) - .007, deep(HEMZ) - .007), (HEMZ + .001, 0, .004, wide(HEMZ) - .003, deep(HEMZ) - .003)] + [(h, 0, .004, wide(h), deep(h)) for h in np.r_[HEMZ, HEMZ + .006, np.linspace(HEMZ + .022, 1.0, 11)]], 56, weigh, hembox)
+n0 = len(pos); res = {k: np.r_[v, np.concatenate(new['pos'])[n0:] - 0 * v[:1]] for k, v in res.items()}; ww, tri, tuv, tm = (np.concatenate(new[k]) for k in ('w', 'tri', 'uv', 'mat'))
+used = np.unique(tri); back = np.zeros(len(ww), int); back[used] = np.arange(len(used)); tri = back[tri]; ww = ww[used]; res = {k: v[used] for k, v in res.items()}
 print('verts', {k: len(v) for k, v in res.items()}, 'tris', len(tri), 'tall', res['base'][:, 2].max())
-np.savez(os.path.join(OUT, 'mesh.npz'), pos=res['base'], blink=res['blink'] - res['base'], smile=res['smile'] - res['base'], w=ww, names=np.array(names), tri=tri, uv=tuv, mat=tm, bones=np.array(list(head)), heads=np.array(list(head.values())))
+np.savez(os.path.join(OUT, 'mesh.npz'), pos=res['base'], blink=res['blink'] - res['base'], smile=res['smile'] - res['base'], w=ww, names=np.array(names), tri=tri, uv=tuv, mat=tm, hem=hembox, hemz=HEMZ, bones=np.array(list(head)), heads=np.array(list(head.values())))
 print('MAN DONE')

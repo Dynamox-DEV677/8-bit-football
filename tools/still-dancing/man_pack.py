@@ -8,11 +8,12 @@ import sys, os
 import numpy as np, cv2
 from PIL import Image
 from body_pack import pack
-SRC, IN, OUT = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True); n = 2048; HEM = .868                # where the top ends
+SRC, IN, OUT = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True); n = 2048
 load = lambda k: np.array(Image.open(f'{SRC}/m021_{k}_color.tga').convert('RGB')).astype('f') / 255
 blur = lambda m, s: cv2.GaussianBlur(np.asarray(m, 'f'), (0, 0), s)
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-d = np.load(f'{IN}/mesh.npz'); head = dict(zip(d['bones'], d['heads'])); names = list(d['names'])
+d = np.load(f'{IN}/mesh.npz'); HEMZ = float(d['hemz']); HEM = HEMZ + .010                # where the top ends; what hides under it has its colour
+head = dict(zip(d['bones'], d['heads'])); names = list(d['names'])
 armw = sum(d['w'][:, j] for j, k in enumerate(names) if any(x in k for x in ('UpperArm', 'Forearm', 'Hand', 'Finger')))
 
 
@@ -39,12 +40,14 @@ def dress(C, mat):
     cloth = np.array([.172, .176, .205], 'f') * (1 + .05 * wide)[..., None]; cloth = cloth * (1 - .45 * ss(.006, .0035, abs(edge - .004)))[..., None]     # hems
     side = ss(.006, .002, abs(y - .012)) * (z > .16) * (ax > .11) * leg
     gather = np.sin(np.arctan2(ax - .117, -(y - .015)) * 15 + 2 * np.sin(z * 90)) * ss(.24, .135, z) * ss(.118, .13, z)
-    tro = np.array([.445, .44, .50], 'f') * (1 - .10 * ss(.94, .70, z) * ss(.055, .0, ax) + .055 * gather - .16 * side - .34 * ss(HEM - .035, HEM, z) - .32 * ss(.004, .002, abs(z - cuff - .006)))[..., None]
+    tro = np.array([.445, .44, .50], 'f') * (1 - .10 * ss(.94, .70, z) * ss(.055, .0, ax) + .055 * gather - .16 * side - .38 * ss(HEMZ - .05, HEMZ + .01, z) - .32 * ss(.004, .002, abs(z - cuff - .006)))[..., None]
     shoe = np.array([.70, .685, .74], 'f') * (1 - .42 * ss(.007, .003, z) - .25 * ss(.0035, .0015, abs(z - .100) ))[..., None]
     low = np.where((z > cuff)[..., None], tro, shoe); C = np.where(leg[..., None], low, C); return C * (1 - top) + cloth * top, P, hit
 
 
 body, _, _ = dress(load('body'), 0)
+u, v, a, b = d['hem'] * n; u0, u1, v0, v1 = (int(round(k)) for k in (u - 6, u + a + 6, n - v - b - 6, n - v + 6))           # the hanging hem has the colour of the top, with a seam near its edge
+body[v0:v1, u0:u1] = np.array([.172, .176, .205], 'f'); k = np.linspace(0, 1, v1 - v0)[::-1]; body[v0:v1, u0:u1] *= (1 - .4 * ss(.035, .015, abs(k - .27)))[:, None, None]
 
 # ---- head: no goatee, darker hair
 H = load('head'); poly = lambda *p: cv2.fillPoly(np.zeros((n, n), 'u1'), [np.array(p, 'i4')], 1)

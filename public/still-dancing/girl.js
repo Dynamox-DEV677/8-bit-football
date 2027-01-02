@@ -27,7 +27,7 @@ const mx = new THREE.Matrix4(), e1 = V(), e2 = V(), e3 = V();
 const frame = (q, d, n) => { e1.copy(d).normalize(); e2.copy(n).addScaledVector(e1, -n.dot(e1)).normalize(); e3.crossVectors(e1, e2); return q.setFromRotationMatrix(mx.makeBasis(e1, e2, e3)); };
 
 export async function makeGirl({scene, U, gate, got, man = false}) {
-  const file = man ? ['man.json', 'man.bin', 'man.webp'] : ['girl.json', 'girl.bin', 'skin.webp'];
+  const file = man ? ['man.json?2', 'man.bin?2', 'man.webp?2']                     /* a new number whenever his files change */ : ['girl.json', 'girl.bin', 'skin.webp'];
   const get = steady({base: new URL('dancer/', import.meta.url).href, gate, got});
   const [I, bin, bmp] = await Promise.all([get(file[0], async b => JSON.parse(await b.text())), get(file[1], b => b.arrayBuffer()), get(file[2], picture)]);
   const n = I.verts, H = I.head.map(h => V(...h)), b = Object.fromEntries(I.bones.map((k, i) => [k, i])); let o = 0;
