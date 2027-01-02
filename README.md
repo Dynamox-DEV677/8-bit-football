@@ -74,7 +74,8 @@ static-host fallback alongside hash-based routing.
 `public/still-dancing/` is a ballerina who dances when your face moves. A grey,
 sleeping city wakes up around her, one move at a time. Smile, raise your eyebrows,
 tilt your head or close your eyes, or teach it one small movement of your own. It
-also works without a camera (buttons, or keys 1 to 4). The camera picture never
+also works without a camera (buttons, or keys 1 to 4). You choose who dances on the
+start screen: her or him (add `?he` to the address to start with him). The camera picture never
 leaves the device: a Content-Security-Policy tag blocks every other server.
 
 To stay smooth, the face check runs in a web worker, only the slices of the city in
@@ -87,7 +88,7 @@ AI (Claude) helped build it: code, 3D scene and text.
 - Face tracking: [MediaPipe](https://ai.google.dev/edge/mediapipe) (Apache 2.0, `LICENSE-mediapipe.txt`).
 - 3D drawing: [Three.js](https://threejs.org) and its GLTFLoader (MIT, `LICENSE-three.txt`).
 - Dance steps: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by B. Hahne.
-- Ballerina: body and face from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, Copyright (c) 2020 Microsoft, `LICENSE-rocketbox.txt`). Her clothes, hair, legs, hands and skirt were remade for this project. She is not a real person.
+- Dancers: bodies and faces from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, Copyright (c) 2020 Microsoft, `LICENSE-rocketbox.txt`). Her clothes, hair, legs, hands and skirt, and his clothes, legs, hands and shoes, were remade for this project. They are not real people.
 - City, stone pictures and light: made for this project in [Blender](https://www.blender.org) with the scripts in `tools/still-dancing/`. No outside models or pictures were used.
 - Fonts (SIL Open Font License 1.1): [Bodoni Moda](https://github.com/indestructible-type/Bodoni), [Figtree](https://github.com/erikdkennedy/figtree), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), and [Inter](https://rsms.me/inter/) for the neon signs (each has a `LICENSE-` file).
 

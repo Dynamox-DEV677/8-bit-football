@@ -1,4 +1,5 @@
-// The ballerina. Her shape comes from Microsoft Rocketbox (MIT, see LICENSE-rocketbox.txt), remade in tools/still-dancing/ballerina.py.
+// The ballerina and the male dancer. Their shapes come from Microsoft Rocketbox (MIT, see LICENSE-rocketbox.txt), remade in
+// tools/still-dancing/ballerina.py and man.py. Both move with the same code; 'man' marks the few things that differ.
 // She has her own bone lengths, so only the DIRECTIONS of the recorded dance are used, and her legs are solved so her feet stay planted.
 import * as THREE from './three.module.min.js';
 import {steady, picture} from './load.js';
@@ -25,9 +26,10 @@ vec3 wake(float s,vec3 r){return mix(vec3(.2,1.,.5),vec3(.65,.2,1.),smoothstep(-
 const mx = new THREE.Matrix4(), e1 = V(), e2 = V(), e3 = V();
 const frame = (q, d, n) => { e1.copy(d).normalize(); e2.copy(n).addScaledVector(e1, -n.dot(e1)).normalize(); e3.crossVectors(e1, e2); return q.setFromRotationMatrix(mx.makeBasis(e1, e2, e3)); };
 
-export async function makeGirl({scene, U, gate, got}) {
+export async function makeGirl({scene, U, gate, got, man = false}) {
+  const file = man ? ['man.json', 'man.bin', 'man.webp'] : ['girl.json', 'girl.bin', 'skin.webp'];
   const get = steady({base: new URL('dancer/', import.meta.url).href, gate, got});
-  const [I, bin, bmp] = await Promise.all([get('girl.json', async b => JSON.parse(await b.text())), get('girl.bin', b => b.arrayBuffer()), get('skin.webp', picture)]);
+  const [I, bin, bmp] = await Promise.all([get(file[0], async b => JSON.parse(await b.text())), get(file[1], b => b.arrayBuffer()), get(file[2], picture)]);
   const n = I.verts, H = I.head.map(h => V(...h)), b = Object.fromEntries(I.bones.map((k, i) => [k, i])); let o = 0;
   const take = (T, k) => { const a = new T(bin, o, k); o += a.byteLength; return a; };
   const g = new THREE.BufferGeometry(), at = (name, a, k, norm) => g.setAttribute(name, new THREE.BufferAttribute(a, k, norm));
@@ -38,15 +40,18 @@ export async function makeGirl({scene, U, gate, got}) {
   const B = Array.from({length: NB}, () => new THREE.Matrix4()), X = {skin: {value: skin}, B: {value: B}, warm: {value: 0}, blink: {value: 1}, smile: {value: 0}, eye: {value: V()}, life: U.life, glow: U.glow, t: U.t};
   const meshes = [1, -1].map(m => {
     const q = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      uniforms: {...X, mir: {value: m}}, side: m > 0 ? THREE.FrontSide : THREE.BackSide,
+      uniforms: {...X, mir: {value: m}}, side: man ? THREE.DoubleSide : m > 0 ? THREE.FrontSide : THREE.BackSide,
       vertexShader: `uniform mat4 B[${NB}];uniform float mir,blink,smile;attribute vec4 bi,bw;attribute vec3 blinkTo,smileTo;varying vec3 w,nn,r;varying vec2 q;
 void main(){q=uv;r=position/${I.scale}.;vec3 p=r+(blinkTo*blink+smileTo*smile*1.7)/${I.face}.;mat4 M=B[int(bi.x)]*bw.x+B[int(bi.y)]*bw.y+B[int(bi.z)]*bw.z+B[int(bi.w)]*bw.w;w=(M*vec4(p,1.)).xyz;nn=mat3(M)*normal;gl_Position=projectionMatrix*viewMatrix*vec4(w.x,w.y*mir,w.z,1.);}`,
       fragmentShader: `uniform sampler2D skin;uniform float mir;varying vec3 w,nn,r;varying vec2 q;${LIT}
+${man ? `float fold(vec3 p){float leg=smoothstep(.87,.77,p.y)*smoothstep(.12,.14,p.y)*step(abs(p.x),.33),top=smoothstep(1.36,1.1,p.y)*smoothstep(.87,.96,p.y)*step(abs(p.x),.26),s=n3(p*7.)*3.;
+return leg*(.013*n3(vec3(p.x*17.+s,p.y*6.,p.z*17.-s))+.010*smoothstep(.34,.14,p.y)*n3(vec3(p.x*12.,p.y*44.+s,p.z*12.))+.006*smoothstep(.16,.0,abs(p.y-.52))*n3(vec3(p.x*9.,p.y*34.+s*2.,p.z*9.)))+top*(.024*n3(vec3(p.x*12.+s,p.y*6.-p.x*6.,p.z*12.))+.012*smoothstep(.16,.02,abs(p.y-1.05))*n3(vec3(p.x*8.,p.y*30.+p.x*14.,p.z*8.)));}` : ''}
 void main(){vec3 x=texture2D(skin,q).rgb,a=pow(x,vec3(2.2));float sk=smoothstep(.07,.17,x.r-x.b),l=dot(x,vec3(.3,.6,.1)),s=spread(r);
-// satin ribbons crossed round each ankle
+${man ? `// loose cloth has folds; they belong to the cloth, so they move with him
+float h=fold(r);vec3 px=dFdx(w),py=dFdy(w),N0=normalize(nn),c1=cross(py,N0),c2=cross(N0,px);float det=dot(px,c1);vec3 gr=sign(det)*(dFdx(h)*c1+dFdy(h)*c2);gr*=min(1.,.75*abs(det)/max(length(gr),1e-12));vec3 M=normalize(abs(det)*N0-gr+N0*1e-9);float satin=step(q.x,.5)*step(r.y,.12)*.45;` : `// satin ribbons crossed round each ankle
 vec2 c=vec2(abs(r.x)-.117,r.z+.06);float an=atan(c.y,c.x),h=(r.y-.105)*62.,d1=abs(mod(an-h+3.1416,6.2832)-3.1416),d2=abs(mod(an+h+3.1416,6.2832)-3.1416),rb=(1.-smoothstep(.2,.3,min(d1,d2)))*step(.1,r.y)*step(r.y,.2);rb=max(rb,smoothstep(.006,.004,abs(r.y-.2)));if(q.x<.5)a=mix(a,vec3(.5,.44,.56),rb*step(sk,.5));
-float satin=step(q.x,.5)*step(r.y,.1)+rb*step(q.x,.5);
-vec3 E=vec3(eye.x,eye.y*mir,eye.z),N=normalize(nn),col=lit(mix(stone(l,r),a,s),w,N,E,sk*s,max(satin*.9,.12+.25*sk)*s,s)+wake(s,r);
+vec3 M=normalize(nn);float satin=step(q.x,.5)*step(r.y,.1)+rb*step(q.x,.5);`}
+vec3 E=vec3(eye.x,eye.y*mir,eye.z),N=M,col=lit(mix(stone(${man ? 'l*2.-.35' : 'l'},r),a,s),w,N,E,sk*s,max(satin*.9,.12+.25*sk)*s,s)+wake(s,r);
 if(mir<0.)col*=.5*exp(-w.y*.9);gl_FragColor=vec4(film(col),1.);}`}));
     q.frustumCulled = false; q.renderOrder = m > 0 ? 1 : -9; scene.add(q); return q;
   });
@@ -60,7 +65,7 @@ if(mir<0.)col*=.5*exp(-w.y*.9);gl_FragColor=vec4(film(col),1.);}`}));
       arm: s > 0 ? 14 : 18, leg: s > 0 ? 1 : 5, uDir: u.clone().normalize(), U: inv(u, hinge), F: inv(f, hinge), T: inv(dir(i('Thigh'), i('Calf')), knee), C: inv(dir(i('Calf'), i('Foot')), knee),
       // a flat recorded foot points about ten degrees down; that must become her flat foot
       S: inv(V(sin(yaw) * .985, -.174, cos(yaw) * .985), V(cos(yaw), 0, -sin(yaw))), a: dir(i('Thigh'), i('Calf')).length(), c: dir(i('Calf'), i('Foot')).length(),
-      sole: [V(.118 * s, .004, -.112), H[i('Toe0')].clone(), V(.16 * s, .004, .115)], n: V(s, 0, 0), bend: V(), lift: 0, q: {}, flat: 1};
+      sole: [V(.118 * s, .004, H[i('Foot')].z - .0495), H[i('Toe0')].clone(), V(.16 * s, .004, H[i('Toe0')].z + .0463)], n: V(s, 0, 0), bend: V(), lift: 0, q: {}, flat: 1};
   }, sides = [side(1), side(-1)];
   const R = Array.from({length: NB}, Q), at0 = Array.from({length: NB}, () => V()), t1 = V(), t2 = V(), t3 = V(), t4 = V(), q1 = Q(), q2 = Q(), q3 = Q();
   const put = (i, from) => { at0[i].copy(H[i]).sub(H[from]).applyQuaternion(R[from]).add(at0[from]); };   // where bone i starts, carried by bone "from"
@@ -134,8 +139,9 @@ if(mir<0.)col*=.5*exp(-w.y*.9);gl_FragColor=vec4(film(col),1.);}`}));
     for (let i = 0; i < NB; i++) { t1.copy(H[i]).applyQuaternion(R[i]); B[i].makeRotationFromQuaternion(R[i]).setPosition(at0[i].x - t1.x, at0[i].y - t1.y, at0[i].z - t1.z); }
     first = false;
   }
+  let mirrored = true;
   return {
-    uniforms: X, meshes, sides,
+    uniforms: X, meshes, sides, man,
     // where the skirt is sewn on, in the middle of her body
     waist(c, sd, up, fr) { const i = sp[0]; c.set(0, 1.075, -.012).sub(H[i]).applyQuaternion(R[i]).add(at0[i]); sd.set(1, 0, 0).applyQuaternion(R[i]); up.set(0, 1, 0).applyQuaternion(R[i]); fr.set(0, 0, 1).applyQuaternion(R[i]); },
     update(P, dt, cam, clock, {calm, awake, smiling}) {
@@ -145,6 +151,7 @@ if(mir<0.)col*=.5*exp(-w.y*.9);gl_FragColor=vec4(film(col),1.);}`}));
       nextBlink -= dt; if (nextBlink < 0) nextBlink = 2.4 + Math.random() * 3.6; const wink = nextBlink < .2 ? sin(nextBlink / .2 * PI) : 0;
       shut = damp(shut, X.warm.value > .55 ? 0 : 1, 3, dt); X.blink.value = max(shut, wink, .17); X.smile.value = damp(X.smile.value, smiling * X.warm.value, 4, dt);
     },
-    reflect(on) { meshes[1].visible = on; },
+    reflect(on) { mirrored = on; meshes[1].visible = on && meshes[0].visible; },
+    show(on) { meshes[0].visible = on; meshes[1].visible = on && mirrored; first = true; },
   };
 }
